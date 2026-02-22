@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dotnet sln:*)",
+      "Bash(dotnet add:*)",
+      "Bash(dotnet build:*)",
+      "Bash(dotnet ef migrations add:*)",
+      "Bash(docker ps:*)",
+      "Bash(docker exec:*)",
+      "Bash(netstat:*)",
+      "Bash(ss:*)",
+      "Bash(tasklist:*)",
+      "Bash(powershell -Command \"Get-Process -Id 5680, 22716 | Select-Object Id, ProcessName, Path\")",
+      "Bash(docker-compose down:*)",
+      "Bash(docker-compose up:*)",
+      "Bash(docker-compose ps:*)",
+      "Bash(dotnet ef database update:*)",
+      "Bash(powershell -Command \"Rename-Item -Path ''billing_mini_task'' -NewName ''Billing.API''\")",
+      "Bash(powershell -Command \"Copy-Item -Path ''billing_mini_task'' -Destination ''Billing.API'' -Recurse -Force\")",
+      "Bash(powershell -Command \"Remove-Item -Path ''billing_mini_task'' -Recurse -Force -ErrorAction SilentlyContinue\")",
+      "Bash(powershell -Command:*)"
+    ]
+  }
+}

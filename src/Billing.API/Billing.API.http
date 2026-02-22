@@ -1,0 +1,133 @@
+@baseUrl = http://localhost:5156
+
+### 1. Charge — muvaffaqiyatli (A123 balans: 500.00 → 349.25)
+POST {{baseUrl}}/api/charge
+Content-Type: application/json
+
+{
+  "accountId": "A123",
+  "amount": 150.75,
+  "currency": "USD",
+  "externalTransactionId": "EXT-999-001"
+}
+
+###
+
+### 2. Charge qayta yuborish — idempotent (idempotent: true qaytadi)
+POST {{baseUrl}}/api/charge
+Content-Type: application/json
+
+{
+  "accountId": "A123",
+  "amount": 150.75,
+  "currency": "USD",
+  "externalTransactionId": "EXT-999-001"
+}
+
+###
+
+### 3. Charge — mablag' yetarli emas (409 Conflict)
+POST {{baseUrl}}/api/charge
+Content-Type: application/json
+
+{
+  "accountId": "A123",
+  "amount": 999.00,
+  "currency": "USD",
+  "externalTransactionId": "EXT-999-002"
+}
+
+###
+
+### 4. Charge — account topilmadi (404 Not Found)
+POST {{baseUrl}}/api/charge
+Content-Type: application/json
+
+{
+  "accountId": "UNKNOWN",
+  "amount": 10.00,
+  "currency": "USD",
+  "externalTransactionId": "EXT-999-003"
+}
+
+###
+
+### 5. Refund — qisman qaytarish (EXT-999-001 dan 50.00 qaytarish)
+POST {{baseUrl}}/api/refund
+Content-Type: application/json
+
+{
+  "originalTransactionId": "EXT-999-001",
+  "amount": 50.00,
+  "currency": "USD",
+  "externalTransactionId": "REF-999-001"
+}
+
+###
+
+### 6. Refund qayta yuborish — idempotent (idempotent: true qaytadi)
+POST {{baseUrl}}/api/refund
+Content-Type: application/json
+
+{
+  "originalTransactionId": "EXT-999-001",
+  "amount": 50.00,
+  "currency": "USD",
+  "externalTransactionId": "REF-999-001"
+}
+
+###
+
+### 7. Refund — to'liq qolgan miqdorni qaytarish (100.75 qolgan)
+POST {{baseUrl}}/api/refund
+Content-Type: application/json
+
+{
+  "originalTransactionId": "EXT-999-001",
+  "amount": 100.75,
+  "currency": "USD",
+  "externalTransactionId": "REF-999-002"
+}
+
+###
+
+### 8. Refund — limitdan oshib ketdi (422 Unprocessable Entity)
+###    REF-999-001 (50.00) + REF-999-002 (100.75) = 150.75 — to'liq qaytarilgan
+###    Yana 1.00 qaytarishga urinish muvaffaqiyatsiz bo'ladi
+POST {{baseUrl}}/api/refund
+Content-Type: application/json
+
+{
+  "originalTransactionId": "EXT-999-001",
+  "amount": 1.00,
+  "currency": "USD",
+  "externalTransactionId": "REF-999-003"
+}
+
+###
+
+### 9. Refund — currency mos kelmadi (422 Unprocessable Entity)
+POST {{baseUrl}}/api/refund
+Content-Type: application/json
+
+{
+  "originalTransactionId": "EXT-999-001",
+  "amount": 10.00,
+  "currency": "EUR",
+  "externalTransactionId": "REF-999-004"
+}
+
+###
+
+### 10. Refund — asl transaction topilmadi (404 Not Found)
+POST {{baseUrl}}/api/refund
+Content-Type: application/json
+
+{
+  "originalTransactionId": "EXT-NONEXISTENT",
+  "amount": 10.00,
+  "currency": "USD",
+  "externalTransactionId": "REF-999-005"
+}
+
+###

@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: billing_postgres
+    environment:
+      POSTGRES_DB: billing_dev
+      POSTGRES_USER: billing
+      POSTGRES_PASSWORD: billing
+    ports:
+      - "5433:5432"
+    volumes:
+      - billing_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U billing -d billing_dev"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  billing_pgdata:
